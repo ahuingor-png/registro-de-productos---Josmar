@@ -43,7 +43,7 @@ li span{color:var(--mut);white-space:nowrap}
 <body>
 <div class="w">
   <h1>Agregar producto</h1>
-  <div id="net" class="m" role="status"></div>
+  <div class="r" style="align-items:center"><div id="net" class="m" role="status" style="flex:1"></div><button type="button" id="key" aria-label="Clave de sincronización" style="flex:none;padding:6px 12px">🔑</button></div>
   <div id="cl" hidden><label for="clv">Clave del cuaderno (la misma de historial_stock)</label><div class="r"><input id="clv" autocapitalize="off" autocomplete="off"><button type="button" id="clok" class="on">Guardar</button></div></div>
   <form id="f" autocomplete="off">
     <label for="ean">EAN (código de barras)</label>
@@ -75,6 +75,9 @@ li span{color:var(--mut);white-space:nowrap}
 const PK='productos_tabla',CK='cuaderno_clave',$=i=>document.getElementById(i);
 const FB={apiKey:"AIzaSyBFXB7gmwkmvq7nMvAXx4aSsbOxGnBKfzI",authDomain:"agenda-escolar-conejo.firebaseapp.com",databaseURL:"https://agenda-escolar-conejo-default-rtdb.firebaseio.com",projectId:"agenda-escolar-conejo",storageBucket:"agenda-escolar-conejo.firebasestorage.app",messagingSenderId:"33280789446",appId:"1:33280789446:web:cd954674d67a4cba1840c7"};
 const U='https://www.gstatic.com/firebasejs/10.14.1/';
+$('key').onclick=()=>{$('cl').hidden=!$('cl').hidden;$('clv').value=localStorage.getItem(CK)||''};
+const hk=new URLSearchParams(location.hash.slice(1)).get('k');
+if(hk&&/^[A-Za-z0-9_-]{8,}$/.test(hk)){localStorage.setItem(CK,hk);history.replaceState(null,'',location.pathname)}
 let pdb=null,seeded=false,queue=[];
 const st=(t,c)=>{$('net').textContent=t;$('net').className='m '+(c||'')};
 const push=p=>{const x=JSON.parse(JSON.stringify(p));
@@ -97,7 +100,7 @@ async function conectar(){
 }
 $('clok').onclick=()=>{const v=$('clv').value.trim();
   if(!/^[A-Za-z0-9_-]{8,}$/.test(v)){st('La clave tiene mínimo 8 caracteres: letras, números, - o _','bad');return}
-  localStorage.setItem(CK,v);conectar()};
+  localStorage.setItem(CK,v);location.reload()};
 const load=()=>{try{return JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){return[]}};
 const r2=v=>Math.round(v*100)/100;
 const pSplit=p=>{const k=+p.upp;let u=(p.spu===''||p.spu==null)?'':+p.spu;
